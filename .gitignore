@@ -1,0 +1,11 @@
+.Rhistory
+.RData
+.Rproj.user/
+__pycache__/
+*_cache/
+*_files/
+part1_experiment/*/data/
+part1_experiment/*/pra_data/
+
+# .md と同じ内容のため、公開しない
+*.html

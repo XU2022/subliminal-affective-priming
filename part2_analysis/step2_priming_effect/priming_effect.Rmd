@@ -1,0 +1,63 @@
+---
+title: "2-2 プライミング効果の計算"
+output:
+  github_document:
+    html_preview: false
+  html_document:
+    self_contained: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, dev = "ragg_png", dpi = 130,
+                      fig.width = 7.2, fig.path = "../../results/step2_")
+```
+
+プライミング効果 = 笑顔の後の評価 − 無表情の後の評価。参加者ごとに計算しています。
+
+```{r}
+source("../common.R")
+source("../step1_preprocessing/load_data.R")
+source("priming_effect.R")
+```
+
+## 実験 1（1〜7 の評価）
+
+```{r}
+effects1 <- priming_exp1(valid_main(1))
+write.csv(effects1, "../../results/step2_priming_exp1.csv", row.names = FALSE)
+
+table1 <- do.call(rbind, lapply(split(effects1, list(effects1$group, effects1$stimulus_type)), function(w)
+  cbind(Judgment = w$group[1], Stimulus = w$stimulus_type[1], test_effect(w$effect))))
+table1$Holm_p <- p.adjust(table1$p, "holm")
+show_table(table1)
+```
+
+```{r exp1, fig.height=2.6}
+ggplot(table1, aes(Effect, Judgment)) +
+  geom_vline(xintercept = 0, linewidth = 0.4) +
+  geom_pointrange(aes(xmin = CI_low, xmax = CI_high)) +
+  facet_wrap(~Stimulus) +
+  labs(x = "プライミング効果（95% 信頼区間）", y = NULL)
+```
+
+- 図形：Beauty は +0.08（補正後 p = .033）、Liking は −0.10（補正後 p = .053）
+- 絵画：有意な効果なし
+
+## 実験 2・3（0〜100 の評価）
+
+絵画のみ。実験 2 は感情価（Emotion）、実験 3 は明るさ（Brightness）も評価。
+
+```{r}
+effects23 <- do.call(rbind, lapply(2:3, function(e) {
+  d <- valid_main(e)
+  do.call(rbind, lapply(names(GROUP_JA), function(g) cbind(experiment = e, priming_exp23(d[d$group == g, ]))))
+}))
+write.csv(effects23, "../../results/step2_priming_exp2_exp3.csv", row.names = FALSE)
+
+table2 <- do.call(rbind, lapply(split(effects23, list(effects23$task, effects23$group, effects23$experiment), drop = TRUE), function(w)
+  cbind(Experiment = w$experiment[1], Group = w$group[1], Task = w$task[1], test_effect(w$effect))))
+table2$Holm_p <- p.adjust(table2$p, "holm")
+show_table(table2)
+```
+
+補正後に有意な効果はない。2-3 では、効果の個人差を調べる。
